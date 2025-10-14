@@ -3,82 +3,184 @@
  * @license Apache-2.0, see LICENSE for full text.
  */
 import { LitElement, html, css } from "lit";
-import { DDDSuper } from "@haxtheweb/d-d-d/d-d-d.js";
-import { I18NMixin } from "@haxtheweb/i18n-manager/lib/I18NMixin.js";
 
-/**
- * `ice-planner`
- * 
- * @demo index.html
- * @element ice-planner
- */
-export class IcePlanner extends DDDSuper(I18NMixin(LitElement)) {
-
-  static get tag() {
-    return "ice-planner";
-  }
+export class IcePlanner extends LitElement {
+  static properties = {
+    teamName: { type: String },
+    coachCost: { type: Number },
+    numHours: { type: Number },
+    costHr: { type: Number },
+    numJersey: { type: Number },
+    jerseyCost: { type: Number },
+    total: { type: Number },
+  };
 
   constructor() {
     super();
-    this.title = "";
-    this.t = this.t || {};
-    this.t = {
-      ...this.t,
-      title: "Title",
-    };
-    this.registerLocalization({
-      context: this,
-      localesPath:
-        new URL("./locales/ice-planner.ar.json", import.meta.url).href +
-        "/../",
-      locales: ["ar", "es", "hi", "zh"],
-    });
+    this.teamName = "My Team";
+    this.coachCost = 3000;
+    this.numHours = 8;
+    this.costHr = 50;
+    this.numJersey = 11;
+    this.jerseyCost = 88;
+    this.total = 0;
+    this.calculateTotal();
   }
 
-  // Lit reactive properties
-  static get properties() {
-    return {
-      ...super.properties,
-      title: { type: String },
-    };
+  increase(field) {
+    this[field]++;
+    this.calculateTotal();
   }
 
-  // Lit scoped styles
-  static get styles() {
-    return [super.styles,
-    css`
-      :host {
-        display: block;
-        color: var(--ddd-theme-primary);
-        background-color: var(--ddd-theme-accent);
-        font-family: var(--ddd-font-navigation);
-      }
-      .wrapper {
-        margin: var(--ddd-spacing-2);
-        padding: var(--ddd-spacing-4);
-      }
-      h3 span {
-        font-size: var(--ice-planner-label-font-size, var(--ddd-font-size-s));
-      }
-    `];
+  decrease(field) {
+    this[field]--;
+    this.calculateTotal();
   }
 
-  // Lit render the HTML
+  updateTeamName(e) {
+    this.teamName = e.target.value;
+  }
+
+  calculateTotal() {
+    this.total =
+      this.coachCost +
+      this.numHours * this.costHr +
+      this.numJersey * this.jerseyCost;
+  }
+
   render() {
     return html`
-<div class="wrapper">
-  <h3><span>${this.t.title}:</span> ${this.title}</h3>
-  <slot></slot>
-</div>`;
+      <div class="wrapper">
+
+      <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/hou.png&h=200&w=200" alt="Team Logo" class="team-image" />
+
+
+      
+        <h2>Ice Planner</h2>
+
+        <div class="section">
+          <label for="teamName">Team Name:</label>
+          <input
+            id="teamName"
+            type="text"
+            .value=${this.teamName}
+            @input=${this.updateTeamName}
+          />
+        </div>
+
+        <div class="section">
+          <h3>Coach Cost</h3>
+          <div class="buttons">
+            <button @click=${() => this.decrease("coachCost")}>-</button>
+            <span>$${this.coachCost}</span>
+            <button @click=${() => this.increase("coachCost")}>+</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Practice Hours</h3>
+          <div class="buttons">
+            <button @click=${() => this.decrease("numHours")}>-</button>
+            <span>${this.numHours}</span>
+            <button @click=${() => this.increase("numHours")}>+</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Cost per Hour</h3>
+          <div class="buttons">
+            <button @click=${() => this.decrease("costHr")}>-</button>
+            <span>$${this.costHr}</span>
+            <button @click=${() => this.increase("costHr")}>+</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Jerseys</h3>
+          <div class="buttons">
+            <button @click=${() => this.decrease("numJersey")}>-</button>
+            <span>${this.numJersey}</span>
+            <button @click=${() => this.increase("numJersey")}>+</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Cost per Jersey</h3>
+          <div class="buttons">
+            <button @click=${() => this.decrease("jerseyCost")}>-</button>
+            <span>$${this.jerseyCost}</span>
+            <button @click=${() => this.increase("jerseyCost")}>+</button>
+          </div>
+        </div>
+
+        <div class="results">
+          <strong>Total Cost:</strong> $${this.total}
+        </div>
+      </div>
+    `;
   }
 
-  /**
-   * haxProperties integration via file reference
-   */
-  static get haxProperties() {
-    return new URL(`./lib/${this.tag}.haxProperties.json`, import.meta.url)
-      .href;
-  }
+  static styles = css`
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    h2, h3 {
+      margin: 0.5rem 0;
+      text-align: center;
+    }
+
+    .section {
+      margin: 1rem 0;
+      width: 100%;
+      text-align: center;
+    }
+
+    input {
+      padding: 0.3rem 0.5rem;
+      font-size: 1rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      margin-top: 0.3rem;
+      text-align: center;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      margin: 0.5rem 0;
+    }
+
+    button {
+      background-color: #007acc;
+      border: none;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+    }
+
+    .results {
+      font-size: 1.2rem;
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      background-color: #007acc;
+      color: white;
+      border-radius: 6px;
+      text-align: center;
+    }
+  `;
 }
 
-globalThis.customElements.define(IcePlanner.tag, IcePlanner);
+globalThis.customElements.define("ice-planner", IcePlanner);
